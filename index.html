@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Personal Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+  <style>
+    /* ============================================================
+       CSS CUSTOM PROPERTIES & RESET
+    ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0e0e12;
+      --surface:   #16161d;
+      --card:      #1c1c26;
+      --border:    #2a2a3a;
+      --accent:    #c8a96e;
+      --accent2:   #7b6cf6;
+      --text:      #e8e6df;
+      --muted:     #7a7891;
+      --danger:    #e05c6a;
+      --success:   #5cbc8a;
+      --highlight: rgba(200,169,110,.18);
+      --hover-bg:  rgba(123,108,246,.12);
+      --radius:    14px;
+      --transition: .22s cubic-bezier(.4,0,.2,1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 20px 80px;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 10% -10%, rgba(123,108,246,.10) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 90% 100%, rgba(200,169,110,.07) 0%, transparent 55%);
+    }
+
+    /* ============================================================
+       LAYOUT
+    ============================================================ */
+    .page-wrapper {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 36px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    /* ============================================================
+       RESET BUTTON
+    ============================================================ */
+    #resetBtn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: .82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    #resetBtn:hover { background: rgba(224,92,106,.12); }
+
+    /* ============================================================
+       GRID
+    ============================================================ */
+    .grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+    }
+
+    .col-left { display: flex; flex-direction: column; gap: 24px; }
+    .col-right { display: flex; flex-direction: column; gap: 24px; }
+
+    /* ============================================================
+       CARD
+    ============================================================ */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      transition: var(--transition);
+    }
+
+    .card-label {
+      font-size: .72rem;
+      font-weight: 600;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-label i { font-size: .85rem; }
+
+    /* ============================================================
+       PROFILE CARD
+    ============================================================ */
+    .profile-card { text-align: center; }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 20px;
+      cursor: pointer;
+    }
+
+    /* Initials shown when no photo uploaded */
+    #initialsAvatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border: 3px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.4rem;
+      color: #fff;
+      letter-spacing: .04em;
+      transition: var(--transition);
+      user-select: none;
+      position: relative;
+      z-index: 0;
+    }
+    .avatar-wrapper:hover #initialsAvatar { border-color: var(--accent); }
+
+    .avatar-wrapper img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--border);
+      transition: var(--transition);
+      display: block;
+    }
+
+    .avatar-overlay {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(0,0,0,.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: var(--transition);
+      pointer-events: none;
+    }
+    .avatar-overlay i { color: #fff; font-size: 1.3rem; }
+    .avatar-wrapper:hover .avatar-overlay { opacity: 1; }
+    .avatar-wrapper:hover img { border-color: var(--accent); }
+    #avatarInput { display: none; }
+
+    /* editable name / bio */
+    .profile-name {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      color: var(--text);
+      margin-bottom: 6px;
+      min-height: 1.6em;
+    }
+
+    .profile-bio {
+      font-size: .88rem;
+      color: var(--muted);
+      line-height: 1.65;
+      min-height: 2em;
+    }
+
+    /* inline editing shared */
+    .editable-field {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      color: var(--text);
+      width: 100%;
+      text-align: center;
+    }
+
+    .editable-field.name-input {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--accent2);
+      border-radius: 8px;
+      padding: 4px 10px;
+    }
+
+    .editable-field.bio-input {
+      font-size: .88rem;
+      color: var(--muted);
+      resize: none;
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--accent2);
+      border-radius: 8px;
+      padding: 6px 10px;
+      line-height: 1.65;
+      min-height: 70px;
+    }
+
+    .edit-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: .76rem;
+      font-family: inherit;
+      cursor: pointer;
+      transition: var(--transition);
+      margin-top: 8px;
+    }
+    .edit-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ============================================================
+       SKILLS & HOBBIES LIST
+    ============================================================ */
+    .list-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: .78rem;
+      font-family: inherit;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: var(--accent2);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #9188fa; }
+
+    .btn-danger {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: rgba(224,92,106,.12); }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* item list */
+    .item-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid transparent;
+      cursor: grab;
+      transition: var(--transition);
+      user-select: none;
+    }
+
+    .list-item:active { cursor: grabbing; }
+
+    .list-item:hover {
+      background: var(--hover-bg);
+      border-color: var(--accent2);
+    }
+
+    .list-item.selected {
+      background: var(--highlight);
+      border-color: var(--accent);
+    }
+
+    .list-item.dragging {
+      opacity: .4;
+      border: 1px dashed var(--accent2);
+    }
+
+    .list-item.drag-over {
+      border-top: 2px solid var(--accent2);
+    }
+
+    .item-check {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .list-item.selected .item-check {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .list-item.selected .item-check::after {
+      content: '';
+      width: 8px;
+      height: 5px;
+      border-left: 2px solid #fff;
+      border-bottom: 2px solid #fff;
+      transform: rotate(-45deg) translate(1px, -1px);
+      display: block;
+    }
+
+    .item-label {
+      flex: 1;
+      font-size: .88rem;
+    }
+
+    .drag-handle {
+      color: var(--muted);
+      font-size: .75rem;
+      opacity: .5;
+      transition: var(--transition);
+    }
+    .list-item:hover .drag-handle { opacity: 1; }
+
+    /* add input */
+    .add-input-row {
+      display: none;
+      margin-top: 10px;
+    }
+    .add-input-row.visible { display: flex; gap: 8px; }
+
+    .add-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--accent2);
+      border-radius: 8px;
+      padding: 8px 14px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: .88rem;
+      outline: none;
+    }
+    .add-input::placeholder { color: var(--muted); }
+
+    /* ============================================================
+       EDUCATION SECTION
+    ============================================================ */
+    .edu-list { display: flex; flex-direction: column; gap: 14px; }
+
+    .edu-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      position: relative;
+    }
+
+    .edu-item .edu-school {
+      font-weight: 600;
+      font-size: .95rem;
+      margin-bottom: 4px;
+    }
+
+    .edu-item .edu-course {
+      font-size: .84rem;
+      color: var(--accent);
+    }
+
+    .edu-item .edu-year {
+      font-size: .78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .edu-item .edu-actions {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: .75rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .icon-btn.del:hover { border-color: var(--danger); color: var(--danger); }
+
+    /* edu editable fields */
+    .edu-editable {
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      color: var(--text);
+      width: 100%;
+    }
+    .edu-editable:focus {
+      border-bottom: 1px solid var(--accent2);
+    }
+    .edu-editable.school { font-weight: 600; font-size: .95rem; }
+    .edu-editable.course { font-size: .84rem; color: var(--accent); }
+    .edu-editable.year   { font-size: .78rem; color: var(--muted); }
+
+    .add-edu-btn {
+      margin-top: 12px;
+      width: 100%;
+    }
+
+    /* ============================================================
+       TOAST NOTIFICATION
+    ============================================================ */
+    #toast {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--success);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: .83rem;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: .3s ease;
+      pointer-events: none;
+      z-index: 9999;
+      max-width: 280px;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ============================================================
+       RESPONSIVE
+    ============================================================ */
+    @media (max-width: 700px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     PAGE WRAPPER
+============================================================ -->
+<div class="page-wrapper">
+
+  <!-- Header -->
+  <div class="page-header">
+    <h1><i class="fa-solid fa-id-card" style="margin-right:8px;color:var(--accent)"></i>Personal Profile</h1>
+    <button id="resetBtn"><i class="fa-solid fa-rotate-left"></i> Reset to Default</button>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="grid">
+
+    <!-- ======================================================
+         LEFT COLUMN
+    ====================================================== -->
+    <div class="col-left">
+
+      <!-- PROFILE CARD -->
+      <div class="card profile-card">
+        <div class="card-label"><i class="fa-solid fa-user"></i> Profile</div>
+
+        <!-- Avatar -->
+        <div class="avatar-wrapper" id="avatarWrapper" title="Click to change photo">
+          <!-- Initials circle (default) -->
+          <div id="initialsAvatar"></div>
+          <!-- Uploaded photo (hidden until user picks one) -->
+          <img id="profilePic" alt="" style="display:none;position:absolute;inset:0;width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--border);"/>
+          <div class="avatar-overlay"><i class="fa-solid fa-camera"></i></div>
+        </div>
+        <input type="file" id="avatarInput" accept="image/*"/>
+
+        <!-- Name -->
+        <div id="nameDisplay" class="profile-name">Alex Rivera</div>
+        <button class="edit-btn" id="editNameBtn"><i class="fa-solid fa-pen-to-square"></i> Edit Name</button>
+
+        <!-- Bio -->
+        <div id="bioDisplay" class="profile-bio" style="margin-top:14px">
+          Passionate developer & creative thinker. I love building things that live on the web.
+        </div>
+        <button class="edit-btn" id="editBioBtn" style="margin-top:6px"><i class="fa-solid fa-pen-to-square"></i> Edit Bio</button>
+      </div>
+
+      <!-- EDUCATION CARD -->
+      <div class="card">
+        <div class="card-label"><i class="fa-solid fa-graduation-cap"></i> Education</div>
+        <div class="edu-list" id="eduList"></div>
+        <button class="btn btn-primary add-edu-btn" id="addEduBtn"><i class="fa-solid fa-plus"></i> Add Education</button>
+      </div>
+
+    </div>
+
+    <!-- ======================================================
+         RIGHT COLUMN
+    ====================================================== -->
+    <div class="col-right">
+
+      <!-- SKILLS CARD -->
+      <div class="card">
+        <div class="card-label"><i class="fa-solid fa-code"></i> Skills</div>
+        <div class="list-controls">
+          <button class="btn btn-primary" id="addSkillBtn"><i class="fa-solid fa-plus"></i> Add Skill</button>
+          <button class="btn btn-danger" id="deleteSkillBtn"><i class="fa-solid fa-trash"></i> Delete Selected</button>
+        </div>
+        <ul class="item-list" id="skillList"></ul>
+        <div class="add-input-row" id="skillInputRow">
+          <input class="add-input" id="skillInput" type="text" placeholder="Type a skill and press Enter…"/>
+        </div>
+      </div>
+
+      <!-- HOBBIES CARD -->
+      <div class="card">
+        <div class="card-label"><i class="fa-solid fa-heart"></i> Hobbies</div>
+        <div class="list-controls">
+          <button class="btn btn-primary" id="addHobbyBtn"><i class="fa-solid fa-plus"></i> Add Hobby</button>
+          <button class="btn btn-danger" id="deleteHobbyBtn"><i class="fa-solid fa-trash"></i> Delete Selected</button>
+        </div>
+        <ul class="item-list" id="hobbyList"></ul>
+        <div class="add-input-row" id="hobbyInputRow">
+          <input class="add-input" id="hobbyInput" type="text" placeholder="Type a hobby and press Enter…"/>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- ============================================================
+     JAVASCRIPT
+============================================================ -->
+<script>
+/* ============================================================
+   DEFAULT DATA – used for initial load and reset
+============================================================ */
+const DEFAULTS = {
+  name: "Judgely P. Fermato",
+  bio:  "Passionate developer & creative thinker. I love building things that live on the web.",
+  profilePic: "",   // empty = show initials avatar
+  skills: ["HTML & CSS", "JavaScript", "React", "Node.js", "Git & GitHub"],
+  hobbies: ["Guitar", "Videogames"],
+  education: [
+    { school: "PSU", course: "BSIT", year: "2D" }
+  ]
+};
+
+/* ============================================================
+   STORAGE HELPERS
+============================================================ */
+const LS_KEY = "profile_v2";
+
+function saveState() {
+  const pic = document.getElementById("profilePic");
+  const state = {
+    name:       document.getElementById("nameDisplay").textContent,
+    bio:        document.getElementById("bioDisplay").textContent,
+    profilePic: pic.style.display === "none" ? "" : pic.src,
+    skills:     [...document.querySelectorAll("#skillList .item-label")].map(el => el.textContent),
+    hobbies:    [...document.querySelectorAll("#hobbyList .item-label")].map(el => el.textContent),
+    education:  collectEduData()
+  };
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch { return null; }
+}
+
+/* collect education records from DOM */
+function collectEduData() {
+  return [...document.querySelectorAll("#eduList .edu-item")].map(item => ({
+    school: item.querySelector(".school").value || item.querySelector(".school").textContent,
+    course: item.querySelector(".course").value || item.querySelector(".course").textContent,
+    year:   item.querySelector(".year").value   || item.querySelector(".year").textContent
+  }));
+}
+
+/* ============================================================
+   TOAST UTILITY
+============================================================ */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+/* ============================================================
+   INITIALS HELPER
+============================================================ */
+function getInitials(name) {
+  // Filter out middle initials (single letter words, possibly with a dot)
+  const parts = name.trim().split(/\s+/).filter(w => w.replace(/\./g,'').length > 1);
+  if (parts.length === 0) return name.trim()[0].toUpperCase();
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  // First letter of first name + first letter of last name
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function showInitialsAvatar(name) {
+  const el = document.getElementById("initialsAvatar");
+  el.textContent = getInitials(name);
+  el.style.display = "flex";
+  const pic = document.getElementById("profilePic");
+  pic.style.display = "none";
+  pic.src = "";
+}
+
+function showPhotoAvatar(src) {
+  const pic = document.getElementById("profilePic");
+  pic.src = src;
+  pic.style.display = "block";
+  document.getElementById("initialsAvatar").style.display = "none";
+}
+
+/* ============================================================
+   PROFILE PICTURE
+============================================================ */
+document.getElementById("avatarWrapper").addEventListener("click", () => {
+  document.getElementById("avatarInput").click();
+});
+
+document.getElementById("avatarInput").addEventListener("change", function () {
+  const file = this.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    showPhotoAvatar(e.target.result);
+    console.log("Profile picture updated");
+    showToast("Profile picture updated!");
+    saveState();
+  };
+  reader.readAsDataURL(file);
+  this.value = "";
+});
+
+/* ============================================================
+   INLINE EDITING – NAME
+============================================================ */
+document.getElementById("editNameBtn").addEventListener("click", () => {
+  const display = document.getElementById("nameDisplay");
+  const current = display.textContent.trim();
+
+  // Replace display with input
+  const input = document.createElement("input");
+  input.type = "text";
+  input.className = "editable-field name-input";
+  input.value = current;
+  display.replaceWith(input);
+  input.focus();
+  input.select();
+
+  // Live-update initials as user types (only if no photo is set)
+  input.addEventListener("input", () => {
+    const pic = document.getElementById("profilePic");
+    if (pic.style.display === "none" && input.value.trim()) {
+      document.getElementById("initialsAvatar").textContent = getInitials(input.value.trim());
+    }
+  });
+
+  function saveName() {
+    const newName = input.value.trim() || current;
+    const p = document.createElement("div");
+    p.id = "nameDisplay";
+    p.className = "profile-name";
+    p.textContent = newName;
+    input.replaceWith(p);
+    // refresh initials if no photo uploaded
+    if (document.getElementById("profilePic").style.display === "none") {
+      showInitialsAvatar(newName);
+    }
+    console.log("Name edited: " + newName);
+    showToast("Name saved!");
+    saveState();
+  }
+
+  input.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); saveName(); } });
+  input.addEventListener("blur", saveName);
+});
+
+/* ============================================================
+   INLINE EDITING – BIO
+============================================================ */
+document.getElementById("editBioBtn").addEventListener("click", () => {
+  const display = document.getElementById("bioDisplay");
+  const current = display.textContent.trim();
+
+  const textarea = document.createElement("textarea");
+  textarea.className = "editable-field bio-input";
+  textarea.value = current;
+  display.replaceWith(textarea);
+  textarea.focus();
+
+  function saveBio() {
+    const newBio = textarea.value.trim() || current;
+    const p = document.createElement("div");
+    p.id = "bioDisplay";
+    p.className = "profile-bio";
+    p.textContent = newBio;
+    textarea.replaceWith(p);
+    console.log("Bio edited");
+    showToast("Bio saved!");
+    saveState();
+  }
+
+  textarea.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveName && saveBio(); } });
+  textarea.addEventListener("blur", saveBio);
+});
+
+/* ============================================================
+   SKILLS – create list item
+============================================================ */
+function createListItem(text, listId) {
+  const li = document.createElement("li");
+  li.className = "list-item";
+  li.draggable = true;
+  li.innerHTML = `
+    <div class="item-check"></div>
+    <span class="item-label">${text}</span>
+    <i class="fa-solid fa-grip-vertical drag-handle"></i>
+  `;
+
+  // Click → toggle select (Ctrl+click for multi)
+  li.addEventListener("click", e => {
+    if (e.ctrlKey || e.metaKey) {
+      li.classList.toggle("selected");
+      console.log((listId === "skillList" ? "Skill" : "Hobby") + (li.classList.contains("selected") ? " selected" : " deselected") + ": " + text);
+    } else {
+      // single select: deselect others in same list
+      document.querySelectorAll(`#${listId} .list-item`).forEach(i => i.classList.remove("selected"));
+      li.classList.add("selected");
+      console.log((listId === "skillList" ? "Skill" : "Hobby") + " selected: " + text);
+    }
+    saveState();
+  });
+
+  // Drag and drop
+  setupDragEvents(li, listId);
+  return li;
+}
+
+/* ============================================================
+   DRAG AND DROP
+============================================================ */
+let dragSrc = null;
+
+function setupDragEvents(item, listId) {
+  item.addEventListener("dragstart", e => {
+    dragSrc = item;
+    item.classList.add("dragging");
+    e.dataTransfer.effectAllowed = "move";
+    console.log("Drag started on: " + item.querySelector(".item-label").textContent);
+  });
+
+  item.addEventListener("dragend", () => {
+    item.classList.remove("dragging");
+    document.querySelectorAll(`#${listId} .list-item`).forEach(i => i.classList.remove("drag-over"));
+    saveState();
+    console.log("Drag ended – list reordered");
+  });
+
+  item.addEventListener("dragover", e => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    document.querySelectorAll(`#${listId} .list-item`).forEach(i => i.classList.remove("drag-over"));
+    if (item !== dragSrc) item.classList.add("drag-over");
+  });
+
+  item.addEventListener("drop", e => {
+    e.preventDefault();
+    if (dragSrc && dragSrc !== item) {
+      const list = document.getElementById(listId);
+      const items = [...list.querySelectorAll(".list-item")];
+      const srcIdx  = items.indexOf(dragSrc);
+      const destIdx = items.indexOf(item);
+      if (srcIdx < destIdx) {
+        list.insertBefore(dragSrc, item.nextSibling);
+      } else {
+        list.insertBefore(dragSrc, item);
+      }
+    }
+  });
+}
+
+/* ============================================================
+   ADD SKILL
+============================================================ */
+document.getElementById("addSkillBtn").addEventListener("click", () => {
+  const row = document.getElementById("skillInputRow");
+  row.classList.toggle("visible");
+  if (row.classList.contains("visible")) document.getElementById("skillInput").focus();
+});
+
+document.getElementById("skillInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    const val = e.target.value.trim();
+    if (val) {
+      document.getElementById("skillList").appendChild(createListItem(val, "skillList"));
+      console.log("Skill added: " + val);
+      showToast("Skill added: " + val);
+      saveState();
+    }
+    e.target.value = "";
+    document.getElementById("skillInputRow").classList.remove("visible");
+  }
+  if (e.key === "Escape") {
+    e.target.value = "";
+    document.getElementById("skillInputRow").classList.remove("visible");
+  }
+});
+
+/* ============================================================
+   DELETE SKILL
+============================================================ */
+document.getElementById("deleteSkillBtn").addEventListener("click", () => {
+  const selected = document.querySelectorAll("#skillList .list-item.selected");
+  if (!selected.length) { showToast("Select skills to delete first."); return; }
+  selected.forEach(i => i.remove());
+  console.log("Skill(s) deleted: " + selected.length + " item(s)");
+  showToast(selected.length + " skill(s) deleted.");
+  saveState();
+});
+
+/* ============================================================
+   ADD HOBBY
+============================================================ */
+document.getElementById("addHobbyBtn").addEventListener("click", () => {
+  const row = document.getElementById("hobbyInputRow");
+  row.classList.toggle("visible");
+  if (row.classList.contains("visible")) document.getElementById("hobbyInput").focus();
+});
+
+document.getElementById("hobbyInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    const val = e.target.value.trim();
+    if (val) {
+      document.getElementById("hobbyList").appendChild(createListItem(val, "hobbyList"));
+      console.log("Hobby added: " + val);
+      showToast("Hobby added: " + val);
+      saveState();
+    }
+    e.target.value = "";
+    document.getElementById("hobbyInputRow").classList.remove("visible");
+  }
+  if (e.key === "Escape") {
+    e.target.value = "";
+    document.getElementById("hobbyInputRow").classList.remove("visible");
+  }
+});
+
+/* ============================================================
+   DELETE HOBBY
+============================================================ */
+document.getElementById("deleteHobbyBtn").addEventListener("click", () => {
+  const selected = document.querySelectorAll("#hobbyList .list-item.selected");
+  if (!selected.length) { showToast("Select hobbies to delete first."); return; }
+  selected.forEach(i => i.remove());
+  console.log("Hobby(ies) deleted: " + selected.length + " item(s)");
+  showToast(selected.length + " hobby(ies) deleted.");
+  saveState();
+});
+
+/* ============================================================
+   EDUCATION – build item from data object
+============================================================ */
+function createEduItem(data) {
+  const div = document.createElement("div");
+  div.className = "edu-item";
+  div.innerHTML = `
+    <div class="edu-actions">
+      <button class="icon-btn edit-edu" title="Edit"><i class="fa-solid fa-pen"></i> Edit</button>
+      <button class="icon-btn del delete-edu" title="Delete"><i class="fa-solid fa-trash"></i> Delete</button>
+    </div>
+    <div class="edu-school">${data.school}</div>
+    <div class="edu-course">${data.course}</div>
+    <div class="edu-year">${data.year}</div>
+  `;
+
+  // Edit
+  div.querySelector(".edit-edu").addEventListener("click", () => {
+    const schoolEl = div.querySelector(".edu-school");
+    const courseEl = div.querySelector(".edu-course");
+    const yearEl   = div.querySelector(".edu-year");
+
+    [{ el: schoolEl, cls: "school" }, { el: courseEl, cls: "course" }, { el: yearEl, cls: "year" }]
+      .forEach(({ el, cls }) => {
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "edu-editable " + cls;
+        inp.value = el.textContent;
+        el.replaceWith(inp);
+
+        function save() {
+          const span = document.createElement("div");
+          span.className = "edu-" + cls;
+          span.textContent = inp.value || inp.value;
+          inp.replaceWith(span);
+          console.log("Education edited: " + cls + " = " + span.textContent);
+          saveState();
+        }
+        inp.addEventListener("blur", save);
+        inp.addEventListener("keydown", e => { if (e.key === "Enter") inp.blur(); });
+      });
+
+    div.querySelectorAll(".edu-editable")[0].focus();
+    showToast("Edit the fields, then click away to save.");
+  });
+
+  // Delete
+  div.querySelector(".delete-edu").addEventListener("click", () => {
+    div.remove();
+    console.log("Education record deleted");
+    showToast("Education record removed.");
+    saveState();
+  });
+
+  return div;
+}
+
+/* ============================================================
+   ADD EDUCATION
+============================================================ */
+document.getElementById("addEduBtn").addEventListener("click", () => {
+  const newEdu = createEduItem({ school: "School Name", course: "Course / Program", year: "Year" });
+  document.getElementById("eduList").appendChild(newEdu);
+  // auto-trigger edit
+  newEdu.querySelector(".edit-edu").click();
+  console.log("Education record added");
+  showToast("New education record added – fill in details!");
+  saveState();
+});
+
+/* ============================================================
+   RESET
+============================================================ */
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (!confirm("Reset all data to defaults?")) return;
+  localStorage.removeItem(LS_KEY);
+  console.log("Profile reset to defaults");
+  showToast("Profile reset to defaults.");
+  initProfile(DEFAULTS);
+});
+
+/* ============================================================
+   INITIALISE PROFILE FROM DATA
+============================================================ */
+function initProfile(data) {
+  // Name
+  let nameEl = document.getElementById("nameDisplay");
+  // in case it was replaced by input
+  if (!nameEl) {
+    nameEl = document.createElement("div");
+    nameEl.id = "nameDisplay";
+    nameEl.className = "profile-name";
+    document.querySelector(".profile-card").insertBefore(nameEl, document.getElementById("editNameBtn"));
+  }
+  nameEl.textContent = data.name;
+
+  // Bio
+  let bioEl = document.getElementById("bioDisplay");
+  if (!bioEl) {
+    bioEl = document.createElement("div");
+    bioEl.id = "bioDisplay";
+    bioEl.className = "profile-bio";
+    document.querySelector(".profile-card").insertBefore(bioEl, document.getElementById("editBioBtn"));
+  }
+  bioEl.textContent = data.bio;
+  bioEl.style.marginTop = "14px";
+
+  // Profile pic / initials
+  // Only treat as a real photo if it's a base64 data URL (user actually uploaded one)
+  if (data.profilePic && data.profilePic.startsWith("data:")) {
+    showPhotoAvatar(data.profilePic);
+  } else {
+    showInitialsAvatar(data.name);
+  }
+
+  // Skills
+  const skillList = document.getElementById("skillList");
+  skillList.innerHTML = "";
+  data.skills.forEach(s => skillList.appendChild(createListItem(s, "skillList")));
+
+  // Hobbies
+  const hobbyList = document.getElementById("hobbyList");
+  hobbyList.innerHTML = "";
+  data.hobbies.forEach(h => hobbyList.appendChild(createListItem(h, "hobbyList")));
+
+  // Education
+  const eduList = document.getElementById("eduList");
+  eduList.innerHTML = "";
+  data.education.forEach(e => eduList.appendChild(createEduItem(e)));
+}
+
+/* ============================================================
+   BOOT – load from storage or defaults
+============================================================ */
+(function boot() {
+  let saved = loadState();
+  // If saved pic is not a real upload (base64), strip it so initials show correctly
+  if (saved && saved.profilePic && !saved.profilePic.startsWith("data:")) {
+    saved.profilePic = "";
+    localStorage.setItem(LS_KEY, JSON.stringify(saved));
+  }
+  initProfile(saved || DEFAULTS);
+  if (saved) console.log("Profile loaded from Local Storage");
+  else        console.log("Profile loaded with default data");
+})();
+</script>
+</body>
+</html>
